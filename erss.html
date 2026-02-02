@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Для тебя 🤍</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffd6e8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Poppins,sans-serif;color:#fff;background:linear-gradient(-45deg,#ffdde1,#ee9ca7,#cdb4db,#b5ead7);background-size:400% 400%;animation:bg 20s ease infinite;overflow-x:hidden;}
+@keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+section{min-height:100vh;display:flex;justify-content:center;align-items:center;text-align:center;padding:80px 20px;}
+h1,h2,h3{font-weight:300;margin-bottom:20px;}
+button{padding:12px 28px;border:none;border-radius:30px;background:#fff;color:#555;font-size:16px;cursor:pointer;}
+.hidden{display:none}
+
+/* intro */
+#intro{position:fixed;inset:0;background:linear-gradient(120deg,#ffd6e8,#cdb4db);z-index:100;display:flex;justify-content:center;align-items:center;flex-direction:column;}
+#intro button{margin-top:20px}
+
+/* hearts */
+.heart{position:fixed;bottom:-20px;font-size:18px;opacity:.6;animation:float 8s linear infinite;cursor:pointer;}
+@keyframes float{to{transform:translateY(-130vh)}}
+
+/* gallery */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:15px;
+}
+.gallery img,
+.gallery video{
+  width:100%;
+  border-radius:25px; /* скругленные углы */
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3); /* мягкая тень */
+  transition: transform 0.3s, box-shadow 0.3s;
+  cursor:pointer;
+}
+.gallery img:hover,
+.gallery video:hover{
+  transform: scale(1.05) rotate(-1deg);
+  box-shadow: 0 12px 25px rgba(255,255,255,0.4);
+}
+.gallery video{
+  border: 3px solid #fff;
+  background:#000;
+}
+
+/* music & admin */
+#musicBtn,#adminBtn{position:fixed;width:45px;height:45px;border-radius:50%;z-index:101}
+#musicBtn{top:15px;right:15px;}
+#adminBtn{bottom:15px;right:15px;background:#000;color:#fff;font-size:14px;}
+#admin{position:fixed;inset:0;background:#111;padding:30px;overflow:auto;display:none;color:#fff;}
+input,textarea{width:100%;padding:10px;margin:6px 0;border-radius:10px;border:none;background:#222;color:#fff;}
+textarea{resize:none;}
+
+/* tabs */
+.tab{margin:20px;}
+.tab button{margin:5px;}
+.tabcontent{display:none;margin-top:20px;text-align:left;}
+.tabcontent.active{display:block;}
+
+/* game */
+#score{position:fixed;top:70px;right:20px;background:#fff;color:#555;padding:10px 15px;border-radius:15px;font-weight:bold;z-index:101;}
+.admin-section{margin-top:20px;padding:15px;border:1px solid #fff;border-radius:15px;}
+.admin-section h3{margin-bottom:10px;}
+.admin-section button{margin-top:5px;}
+.secret-list{max-height:150px;overflow:auto;background:#222;padding:10px;margin-top:10px;border-radius:10px;}
+.secret-list div{padding:5px;border-bottom:1px solid #555;}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<section id="intro">
+  <h1>Открой медленно 🤍</h1>
+  <button id="introBtn">Открыть</button>
+</section>
+
+<button id="musicBtn">🎵</button>
+<button id="adminBtn">⚙️</button>
+<div id="score" class="hidden">Очки: 0</div>
+<audio id="music" loop></audio>
+
+<!-- Основные разделы -->
+<section>
+  <div class="tab">
+    <button data-tab="main">Главная</button>
+    <button data-tab="galleryTab">Галерея</button>
+    <button data-tab="letterTab">Письмо</button>
+    <button data-tab="quotesTab">Цитаты</button>
+    <button data-tab="giftsTab">Подарки</button>
+    <button data-tab="secretTab">Секретный чат</button>
+  </div>
+  <div id="main" class="tabcontent active">
+    <h1 id="title">Для тебя 🤍</h1>
+    <p id="subtitle">Этот мир — про нас</p>
+  </div>
+  <div id="galleryTab" class="tabcontent">
+    <h2>Наши моменты</h2>
+    <div class="gallery" id="gallery"></div>
+  </div>
+  <div id="letterTab" class="tabcontent">
+    <h2>Письмо</h2>
+    <div id="letter"></div>
+  </div>
+  <div id="quotesTab" class="tabcontent">
+    <h2>Цитаты и пожелания</h2>
+    <button id="newQuoteBtn">Новое пожелание</button>
+    <p id="quoteText" style="margin-top:15px;font-size:18px;"></p>
+  </div>
+  <div id="giftsTab" class="tabcontent">
+    <h2>Подарки</h2>
+    <p>Нажми на подарок 🎁</p>
+    <img src="https://i.postimg.cc/4NdxN8X7/gift.png" id="giftImg" style="width:150px;cursor:pointer;">
+    <p id="giftMsg" style="margin-top:15px;font-size:18px;"></p>
+  </div>
+  <div id="secretTab" class="tabcontent">
+    <h2>Секретный чат</h2>
+    <textarea id="secretInput" placeholder="Напиши мне секрет..." rows="4"></textarea>
+    <button id="sendSecretBtn">Отправить</button>
+    <div id="secretMsg" style="margin-top:15px;"></div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<div id="admin">
+  <h2>Админ панель</h2>
+  <p>Введите пароль для доступа к настройкам сайта</p>
+  <input id="pass" placeholder="Пароль">
+  <button id="loginBtn">Войти</button>
+
+  <div id="adminPanel" class="hidden">
+    <!-- Основной текст -->
+    <div class="admin-section">
+      <h3>Изменить текст главной страницы</h3>
+      <input id="tInput" placeholder="Заголовок">
+      <input id="sInput" placeholder="Подзаголовок">
+      <button id="saveTextBtn">Сохранить текст</button>
+    </div>
+
+    <!-- Галерея -->
+    <div class="admin-section">
+      <h3>Фото / Видео</h3>
+      <p>Добавьте файл с устройства</p>
+      <input type="file" id="fileInput">
+      <button id="addMediaBtn">Добавить в галерею</button>
+    </div>
+
+    <!-- Музыка -->
+    <div class="admin-section">
+      <h3>Музыка</h3>
+      <p>Загрузите аудио файл</p>
+      <input type="file" id="musicInput">
+      <button id="setMusicBtn">Установить музыку</button>
+    </div>
+
+    <!-- Секретные сообщения -->
+    <div class="admin-section">
+      <h3>Секретный чат</h3>
+      <p>Здесь можно читать все секретные сообщения, которые написала девушка</p>
+      <div id="secretList" class="secret-list"></div>
+    </div>
+
+    <div class="admin-section">
+      <button id="resetBtn" style="background:#f00;color:#fff;">Сбросить сайт</button>
+      <button id="closeAdminBtn" style="background:#555;color:#fff;">Закрыть панель</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+
+// === ДАННЫЕ ===
+const KEY="LOVE_INTERACTIVE_ADMIN";
+let data=JSON.parse(localStorage.getItem(KEY))||{
+  title:"Для тебя 🤍",
+  subtitle:"Этот мир — про нас",
+  gallery:[],
+  music:null,
+  secrets:[]
+};
+
+// === ЭЛЕМЕНТЫ ===
+const intro=document.getElementById("intro");
+const introBtn=document.getElementById("introBtn");
+const musicBtn=document.getElementById("musicBtn");
+const music=document.getElementById("music");
+const adminBtn=document.getElementById("adminBtn");
+const admin=document.getElementById("admin");
+const loginBtn=document.getElementById("loginBtn");
+const adminPanel=document.getElementById("adminPanel");
+const closeAdminBtn=document.getElementById("closeAdminBtn");
+const saveTextBtn=document.getElementById("saveTextBtn");
+const addMediaBtn=document.getElementById("addMediaBtn");
+const setMusicBtn=document.getElementById("setMusicBtn");
+const resetBtn=document.getElementById("resetBtn");
+const tInput=document.getElementById("tInput");
+const sInput=document.getElementById("sInput");
+const fileInput=document.getElementById("fileInput");
+const musicInput=document.getElementById("musicInput");
+const titleElem=document.getElementById("title");
+const subtitleElem=document.getElementById("subtitle");
+const galleryElem=document.getElementById("gallery");
+const letterElem=document.getElementById("letter");
+const scoreElem=document.getElementById("score");
+let score=0;
+const secretInput=document.getElementById("secretInput");
+const sendSecretBtn=document.getElementById("sendSecretBtn");
+const secretMsg=document.getElementById("secretMsg");
+const secretList=document.getElementById("secretList");
+
+// tabs
+const tabs=document.querySelectorAll(".tab button");
+const tabContents=document.querySelectorAll(".tabcontent");
+
+// quotes
+const quotes=[
+"Ты чудо, знай это 💖",
+"Каждый день с тобой — подарок 🎁",
+"Ты наполняешь мир светом 🌟",
+"Люблю тебя больше, чем слова могут сказать 🤍",
+"Ты делаешь меня счастливым 😘"
+];
+const quoteText=document.getElementById("quoteText");
+document.getElementById("newQuoteBtn").addEventListener("click",()=>{quoteText.innerText=quotes[Math.floor(Math.random()*quotes.length)];});
+
+// gifts
+const giftImg=document.getElementById("giftImg");
+const giftMsg=document.getElementById("giftMsg");
+giftImg.addEventListener("click",()=>{giftMsg.innerText="Сюрприз! Просто знай, я тебя люблю 💝";});
+
+// === ФУНКЦИИ ===
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function render(){
+  titleElem.innerText=data.title;
+  subtitleElem.innerText=data.subtitle;
+  galleryElem.innerHTML="";
+  data.gallery.forEach(m=>{
+    if(m.type.startsWith("video")){
+      galleryElem.innerHTML+=`<video src="${m.src}" controls></video>`;
+    }else{
+      galleryElem.innerHTML+=`<img src="${m.src}">`;
+    }
+  });
+  if(data.music) music.src=data.music;
+  // Секретные сообщения в админке
+  secretList.innerHTML="";
+  data.secrets.forEach((s,i)=>{
+    let div=document.createElement("div");
+    div.innerText=`${i+1}. ${s}`;
+    secretList.appendChild(div);
+  });
+}
+render();
+
+// intro
+introBtn.addEventListener("click",()=>{
+  intro.style.display="none";
+  hearts();
+  typeLetter();
+  scoreElem.classList.remove("hidden");
+});
+
+// hearts + игра
+function hearts(){
+  setInterval(()=>{
+    let h=document.createElement("div");
+    h.className="heart";
+    h.style.left=Math.random()*100+"vw";
+    h.innerText="🤍";
+    document.body.appendChild(h);
+    h.addEventListener("click",()=>{score++;scoreElem.innerText="Очки: "+score;h.remove();});
+    setTimeout(()=>h.remove(),8000);
+  },700);
+}
+
+// letter
+const text="Я сделал этот сайт, чтобы ты наслаждалась. Если ты это читаешь — знай, ты очень важна для меня.";
+let i=0;
+function typeLetter(){
+  if(i<text.length){
+    letterElem.innerHTML+=text[i++];
+    setTimeout(typeLetter,45);
+  }
+}
+
+// music
+let play=false;
+musicBtn.addEventListener("click",()=>{play?music.pause():music.play();play=!play;});
+
+// admin
+adminBtn.addEventListener("click",()=>{admin.style.display="block"});
+closeAdminBtn.addEventListener("click",()=>{admin.style.display="none"});
+loginBtn.addEventListener("click",()=>{if(document.getElementById("pass").value==="admin123") adminPanel.classList.remove("hidden");});
+
+// изменения текста
+saveTextBtn.addEventListener("click",()=>{data.title=tInput.value;data.subtitle=sInput.value;save();render();});
+
+// добавление фото/видео
+addMediaBtn.addEventListener("click",()=>{
+  let f=fileInput.files[0];
+  if(!f)return;
+  let r=new FileReader();
+  r.onload=()=>{data.gallery.push({src:r.result,type:f.type});save();render();}
+  r.readAsDataURL(f);
+});
+
+// музыка
+setMusicBtn.addEventListener("click",()=>{
+  let f=musicInput.files[0];
+  if(!f)return;
+  let r=new FileReader();
+  r.onload=()=>{data.music=r.result;save();render();}
+  r.readAsDataURL(f);
+});
+
+// секретный чат (для девушки)
+sendSecretBtn.addEventListener("click",()=>{
+  const msg=secretInput.value.trim();
+  if(msg){data.secrets.push(msg);save();secretMsg.innerText="Секрет отправлен! 🤫";secretInput.value="";render();}
+});
+
+// сброс
+resetBtn.addEventListener("click",()=>{localStorage.removeItem(KEY);location.reload();});
+
+// tabs
+tabs.forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    tabs.forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    tabContents.forEach(c=>c.classList.remove("active"));
+    document.getElementById(tab.dataset.tab).classList.add("active");
+  });
+});
+});
+</script>
+</body>
+</html>
